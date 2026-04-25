@@ -1,0 +1,844 @@
+#include <iostream>
+#include <windows.h>
+#include <string>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+
+class kingdom {
+protected:
+    int population;
+    int food;
+    int gold;
+    int stability;
+    int* socialclasses;
+    string leader;
+    string army;
+    int economy;
+    int bank;
+    int resources;
+    int market;
+    int politics;
+
+public:
+    kingdom() {
+        population = 1000;
+        food = 500;
+        gold = 9000;
+        stability = 70;
+        socialclasses = new int[4] { 400, 300, 200, 100 };
+        leader = "default king";
+        army = "neutral";
+        economy = 100;
+        bank = 100;
+        resources = 100;
+        market = 100;
+        politics = 100;
+    }
+
+    ~kingdom() {
+        delete[] socialclasses;
+    }
+
+    bool isDefeated() const {
+        return stability <= 0;
+    }
+
+    void displayStatus(const string& playerName) const {
+        cout << "\n=== " << playerName << "'s Kingdom Status ===" << endl;
+        cout << "Population: " << population << endl;
+        cout << "Food: " << food << endl;
+        cout << "Gold: " << gold << endl;
+        cout << "Stability: " << stability << endl;
+        cout << "Economy: " << economy << endl;
+        cout << "Bank: " << bank << endl;
+        cout << "Resources: " << resources << endl;
+        cout << "Market: " << market << endl;
+        cout << "Politics: " << politics << endl;
+        cout << "=============================\n";
+    }
+
+    void managetaxes() {
+        cout << "Enter taxes for social classes\n";
+
+        for (int i = 0; i < 4; i++) {
+            cout << "Enter tax for social class " << i + 1 << ": ";
+            cin >> socialclasses[i];
+        }
+
+        int totaltax = socialclasses[0] * 1 +
+                       socialclasses[1] * 3 +
+                       socialclasses[2] * 3 +
+                       socialclasses[3] * 4;
+
+        gold += totaltax;
+
+        cout << "Taxes collected successfully.\n";
+        cout << "Total tax collected: " << totaltax << endl;
+
+        if (totaltax > 1000) {
+            stability -= 10;
+            cout << "Warning! High taxes decreased stability.\n";
+        }
+    }
+
+    void updatestability() {
+        if (food < population / 2) {
+            stability -= 5;
+            cout << "Instability due to food shortage.\n";
+        }
+
+        if (stability < 30) {
+            cout << "Stability is very low.\n";
+        }
+
+        if (stability > 100) stability = 100;
+        if (stability < 0) stability = 0;
+
+        cout << "Current stability = " << stability << "\n";
+    }
+
+    void handleevent() {
+        cout << "\nRandom event is occurring...\n";
+
+        int event = rand() % 4;
+
+        if (event == 0) {
+            cout << "Population decreased due to disease.\n";
+            population -= 200;
+            stability -= 10;
+        }
+        else if (event == 1) {
+            cout << "Famine occurred. Food decreased.\n";
+            food -= 300;
+            stability -= 10;
+        }
+        else if (event == 2) {
+            cout << "War was declared. Stability decreased.\n";
+            stability -= 15;
+        }
+        else {
+            cout << "Good harvest. Food increased.\n";
+            food += 200;
+            stability += 7;
+        }
+
+        if (population < 0) population = 0;
+        if (food < 0) food = 0;
+        if (stability > 100) stability = 100;
+        if (stability < 0) stability = 0;
+    }
+
+    void stimulateturn() {
+        cout << "\n--- New Turn Processing ---\n";
+        updatestability();
+        handleevent();
+        cout << "--- Turn Processing Ended ---\n";
+    }
+};
+
+class population : public kingdom {
+protected:
+    int peasants;
+    int merchants;
+    int millitary;
+    int totalpopulation;
+    int foodavailabe;
+    int jobsavailable;
+    int growth;
+
+public:
+    population() {
+        peasants = 400;
+        merchants = 200;
+        millitary = 300;
+        totalpopulation = peasants + merchants + millitary;
+        foodavailabe = 600;
+        jobsavailable = 500;
+        growth = 6;
+    }
+
+    void setfoodavailable(int food) {
+        foodavailabe = food;
+    }
+
+    void setjobsavailable(int jobs) {
+        jobsavailable = jobs;
+    }
+
+    void updategrowth() {
+        cout << "Checking population growth...\n";
+
+        if ((foodavailabe > totalpopulation) && (jobsavailable > totalpopulation / 2)) {
+            peasants += static_cast<int>(growth * 0.6);
+            merchants += static_cast<int>(growth * 0.3);
+            millitary += static_cast<int>(growth * 0.1);
+
+            cout << "Population grew successfully.\n";
+        }
+        else {
+            cout << "Not enough jobs and food for growth.\n";
+        }
+
+        totalpopulation = peasants + merchants + millitary;
+        growth = 0;
+    }
+
+    void checkclassconflict(int tpeasants, int tmerchants, int tmillitary) {
+        if (tpeasants > 5 && tmerchants <= 2) {
+            cout << "Peasants are angry.\n";
+        }
+
+        if (tmillitary < 1) {
+            cout << "Military feels ignored. Loyalty decreasing.\n";
+        }
+    }
+
+    void adjustforevents(string event) {
+        cout << "Adjusting population for event...\n";
+
+        if (event == "plague") {
+            peasants -= 100;
+            merchants -= 50;
+            millitary -= 30;
+        }
+        else if (event == "war") {
+            millitary -= 100;
+        }
+        else if (event == "famine") {
+            peasants -= 80;
+        }
+        else {
+            cout << "No valid event selected.\n";
+        }
+
+        if (peasants < 0) peasants = 0;
+        if (merchants < 0) merchants = 0;
+        if (millitary < 0) millitary = 0;
+
+        totalpopulation = peasants + merchants + millitary;
+    }
+
+    int gettotalpopulation() {
+        return totalpopulation;
+    }
+
+    int getgrowth() {
+        return growth;
+    }
+};
+
+class army : public population {
+protected:
+    int totalsoldiers;
+    int recuritswaitingfortraining;
+    int morale;
+    int weapons;
+    int general;
+    int unpaidcounter;
+
+public:
+    army() {
+        totalsoldiers = 0;
+        recuritswaitingfortraining = 0;
+        morale = 100;
+        weapons = 100;
+        general = 1;
+        unpaidcounter = 0;
+    }
+
+    void recruit() {
+        cout << "Recruiting soldiers...\n";
+
+        if ((millitary >= 10) && (weapons > 0)) {
+            int recurited = millitary / 5;
+            totalsoldiers += recurited;
+            weapons -= recurited;
+            millitary -= recurited;
+
+            if (weapons < 0) weapons = 0;
+
+            cout << recurited << " new soldiers added.\n";
+        }
+        else {
+            cout << "Not enough military population or weapons.\n";
+        }
+    }
+
+    void train() {
+        if (recuritswaitingfortraining > 0) {
+            cout << recuritswaitingfortraining << " recruits are beginning training.\n";
+            Sleep(1000);
+
+            totalsoldiers += recuritswaitingfortraining;
+            morale += recuritswaitingfortraining / 2;
+
+            if (morale > 100) morale = 100;
+
+            cout << recuritswaitingfortraining << " soldiers completed training.\n";
+            recuritswaitingfortraining = 0;
+        }
+        else {
+            cout << "No recruits to train.\n";
+        }
+    }
+
+    void simulateWar() {
+        cout << "Simulating war...\n";
+
+        if (totalsoldiers > 0 && morale >= 50) {
+            int losses = totalsoldiers / 4;
+            totalsoldiers -= losses;
+            morale -= 30;
+
+            if (morale < 0) morale = 0;
+
+            cout << "War ended with " << losses << " soldiers lost.\n";
+            cout << "Morale = " << morale << endl;
+        }
+        else {
+            cout << "Army is too weak or morale is too low.\n";
+        }
+    }
+
+    void leavingspoldiersCheck() {
+        if (unpaidcounter >= 3) {
+            int lsoldiers = totalsoldiers / 2;
+            totalsoldiers -= lsoldiers;
+            morale -= 20;
+
+            if (morale < 0) morale = 0;
+
+            cout << lsoldiers << " soldiers left due to no pay.\n";
+            cout << "Morale = " << morale << endl;
+        }
+        else {
+            cout << "No soldiers have left yet.\n";
+        }
+    }
+};
+
+class bank {
+protected:
+    int loansgiven;
+    int interestrate;
+    int defaultcounter;
+    int treasury;
+
+public:
+    bank() {
+        loansgiven = 0;
+        interestrate = 10;
+        defaultcounter = 0;
+        treasury = 1000;
+    }
+
+    void takeloan(int amount) {
+        if (amount <= 0) {
+            cout << "Invalid loan amount.\n";
+            return;
+        }
+
+        loansgiven += amount;
+        treasury += amount;
+
+        cout << "Loan taken: " << amount << endl;
+        cout << "Total loans: " << loansgiven << endl;
+        cout << "Treasury: " << treasury << endl;
+    }
+
+    void repayloan(int amount) {
+        int interest = (amount * interestrate) / 100;
+        int totalDue = amount + interest;
+
+        cout << "Repaying loan: " << amount << " + interest " << interest << " = " << totalDue << endl;
+
+        if (totalDue > treasury) {
+            cout << "Not enough funds to repay. Default recorded.\n";
+            defaultcounter++;
+        }
+        else {
+            treasury -= totalDue;
+            loansgiven -= amount;
+
+            if (loansgiven < 0) loansgiven = 0;
+
+            cout << "Loan repaid successfully.\n";
+            cout << "Remaining loans: " << loansgiven << endl;
+            cout << "Treasury: " << treasury << endl;
+        }
+    }
+
+    void auditAccounts() {
+        cout << "Auditing accounts...\n";
+        treasury -= 50;
+
+        if (treasury < 0) treasury = 0;
+
+        cout << "Audit complete.\n";
+        cout << "Treasury: " << treasury << endl;
+    }
+
+    void detectFraud() {
+        cout << "Checking fraud...\n";
+
+        if (rand() % 4 == 0) {
+            int loss = 100 + (rand() % 200);
+            treasury -= loss;
+
+            if (treasury < 0) treasury = 0;
+
+            cout << "Fraud detected.\n";
+            cout << "Loss: " << loss << endl;
+            cout << "Treasury: " << treasury << endl;
+        }
+        else {
+            cout << "No fraud found.\n";
+        }
+    }
+};
+
+class market {
+protected:
+    int supplymap;
+    int demandmap;
+    int pricemap;
+
+public:
+    market() {
+        supplymap = 100;
+        demandmap = 100;
+        pricemap = 10;
+    }
+
+    void updatePrices() {
+        cout << "Updating prices...\n";
+
+        if (demandmap > supplymap)
+            pricemap += 2;
+        else if (demandmap < supplymap)
+            pricemap -= 2;
+
+        if (pricemap < 0)
+            pricemap = 0;
+
+        cout << "New price = " << pricemap << endl;
+    }
+
+    void processTrade(int tradeamount) {
+        if (tradeamount <= 0) {
+            cout << "Invalid trade amount.\n";
+            return;
+        }
+
+        if (supplymap < tradeamount) {
+            cout << "Not enough supply. Only " << supplymap << " available.\n";
+            return;
+        }
+
+        supplymap -= tradeamount;
+        demandmap -= tradeamount / 2;
+
+        if (demandmap < 0) demandmap = 0;
+
+        cout << "Trade complete.\n";
+        cout << "Remaining supply: " << supplymap << endl;
+        cout << "Demand: " << demandmap << endl;
+    }
+
+    void applySanctions() {
+        cout << "Trade sanctions applied.\n";
+
+        supplymap -= 10;
+        demandmap += 20;
+        pricemap += 5;
+
+        if (supplymap < 0) supplymap = 0;
+
+        cout << "Supply: " << supplymap << endl;
+        cout << "Demand: " << demandmap << endl;
+        cout << "Price: " << pricemap << endl;
+    }
+};
+
+template <typename T>
+class Resource {
+private:
+    T quantity;
+
+public:
+    Resource(T q = 0) {
+        quantity = q;
+    }
+
+    void setQuantity(T q) {
+        quantity = q;
+    }
+
+    void add(T q) {
+        quantity += q;
+    }
+
+    bool consume(T q) {
+        if (quantity >= q) {
+            quantity -= q;
+            return true;
+        }
+        return false;
+    }
+
+    T get() const {
+        return quantity;
+    }
+};
+
+class Resources {
+protected:
+    Resource<int> wood;
+    Resource<int> stone;
+    Resource<int> iron;
+    Resource<int> gold;
+    Resource<int> weapons;
+    Resource<int> food;
+
+public:
+    Resources() {
+        wood.setQuantity(100);
+        stone.setQuantity(100);
+        iron.setQuantity(100);
+        gold.setQuantity(50);
+        weapons.setQuantity(30);
+        food.setQuantity(200);
+    }
+
+    void replenish(int extraWood, int extraStone, int extraIron,
+        int extraGold, int extraWeapons, int extraFood) {
+        wood.add(extraWood);
+        stone.add(extraStone);
+        iron.add(extraIron);
+        gold.add(extraGold);
+        weapons.add(extraWeapons);
+        food.add(extraFood);
+
+        cout << "Resources updated.\n";
+    }
+
+    void consumeResources(int useWood, int useStone, int useIron,
+        int useGold, int useWeapons, int useFood) {
+        if (!wood.consume(useWood)) cout << "Not enough wood.\n";
+        if (!stone.consume(useStone)) cout << "Not enough stone.\n";
+        if (!iron.consume(useIron)) cout << "Not enough iron.\n";
+        if (!gold.consume(useGold)) cout << "Not enough gold.\n";
+        if (!weapons.consume(useWeapons)) cout << "Not enough weapons.\n";
+        if (!food.consume(useFood)) cout << "Not enough food.\n";
+    }
+
+    void checkStockpile() {
+        cout << "\nResource Stockpile\n";
+        cout << "Wood: " << wood.get() << endl;
+        cout << "Stone: " << stone.get() << endl;
+        cout << "Iron: " << iron.get() << endl;
+        cout << "Gold: " << gold.get() << endl;
+        cout << "Weapons: " << weapons.get() << endl;
+        cout << "Food: " << food.get() << endl;
+    }
+};
+
+void menu(const string& playerName) {
+    cout << "\n--- " << playerName << "'s Options ---\n";
+    cout << "1. End turn\n";
+    cout << "2. Quit game\n";
+    cout << "3. Operate kingdom\n";
+    cout << "4. Operate military\n";
+    cout << "5. Operate population\n";
+    cout << "6. Operate resources\n";
+    cout << "7. Operate market\n";
+    cout << "8. Operate bank\n";
+    cout << "Enter your choice: ";
+}
+
+int main() {
+    srand(static_cast<unsigned int>(time(0)));
+
+    const int MAX_PLAYERS = 3;
+    kingdom players[MAX_PLAYERS];
+    string playerNames[MAX_PLAYERS];
+    bool playerDefeated[MAX_PLAYERS] = { false, false, false };
+
+    cout << "=== Kingdom Management Game ===\n";
+    cout << "Enter names for 3 players:\n";
+
+    for (int i = 0; i < MAX_PLAYERS; i++) {
+        cout << "Player " << i + 1 << " name: ";
+        getline(cin, playerNames[i]);
+    }
+
+    int currentPlayer = 0;
+    int activePlayers = MAX_PLAYERS;
+    bool gameRunning = true;
+
+    while (gameRunning) {
+        if (playerDefeated[currentPlayer]) {
+            currentPlayer = (currentPlayer + 1) % MAX_PLAYERS;
+            continue;
+        }
+
+        cout << "\n====================================\n";
+        cout << "Player Turn: " << playerNames[currentPlayer] << endl;
+        cout << "====================================\n";
+
+        players[currentPlayer].displayStatus(playerNames[currentPlayer]);
+        players[currentPlayer].stimulateturn();
+
+        if (players[currentPlayer].isDefeated()) {
+            cout << "\n!!! " << playerNames[currentPlayer] << "'s kingdom has collapsed !!!\n";
+
+            playerDefeated[currentPlayer] = true;
+            activePlayers--;
+
+            if (activePlayers <= 1) {
+                gameRunning = false;
+                break;
+            }
+
+            currentPlayer = (currentPlayer + 1) % MAX_PLAYERS;
+            continue;
+        }
+
+        int choice;
+        bool turnEnded = false;
+
+        population p;
+        army a;
+        Resources r;
+        market m;
+        bank b;
+
+        while (!turnEnded) {
+            menu(playerNames[currentPlayer]);
+            cin >> choice;
+
+            int c2;
+
+            switch (choice) {
+            case 1:
+                turnEnded = true;
+                break;
+
+            case 2:
+                gameRunning = false;
+                turnEnded = true;
+                break;
+
+            case 3:
+                cout << "\nKingdom Operations:\n";
+                cout << "1. Collect taxes\n";
+                cout << "2. Check stability\n";
+                cout << "Enter choice: ";
+                cin >> c2;
+
+                if (c2 == 1) {
+                    players[currentPlayer].managetaxes();
+                }
+                else if (c2 == 2) {
+                    players[currentPlayer].updatestability();
+                }
+                else {
+                    cout << "Invalid choice.\n";
+                }
+                break;
+
+            case 4:
+                cout << "\nMilitary Operations:\n";
+                cout << "1. Recruit soldiers\n";
+                cout << "2. Train soldiers\n";
+                cout << "3. Start war\n";
+                cout << "4. Check soldier morale\n";
+                cout << "Enter choice: ";
+                cin >> c2;
+
+                if (c2 == 1) {
+                    a.recruit();
+                }
+                else if (c2 == 2) {
+                    a.train();
+                }
+                else if (c2 == 3) {
+                    a.simulateWar();
+                }
+                else if (c2 == 4) {
+                    a.leavingspoldiersCheck();
+                }
+                else {
+                    cout << "Invalid choice.\n";
+                }
+                break;
+
+            case 5:
+                cout << "\nPopulation Operations:\n";
+
+                int fa, ja;
+                cout << "Input available food: ";
+                cin >> fa;
+                p.setfoodavailable(fa);
+
+                cout << "Input available jobs: ";
+                cin >> ja;
+                p.setjobsavailable(ja);
+
+                cout << "1. Update growth\n";
+                cout << "2. Check class conflict\n";
+                cout << "3. Adjust for events\n";
+                cout << "4. See total population\n";
+                cout << "5. See growth\n";
+                cout << "Enter choice: ";
+                cin >> c2;
+
+                if (c2 == 1) {
+                    p.updategrowth();
+                }
+                else if (c2 == 2) {
+                    p.checkclassconflict(30, 60, 70);
+                }
+                else if (c2 == 3) {
+                    string eventName;
+                    cout << "Enter event name: ";
+                    cin >> eventName;
+                    p.adjustforevents(eventName);
+                }
+                else if (c2 == 4) {
+                    cout << "Total population: " << p.gettotalpopulation() << endl;
+                }
+                else if (c2 == 5) {
+                    cout << "Growth: " << p.getgrowth() << endl;
+                }
+                else {
+                    cout << "Invalid choice.\n";
+                }
+                break;
+
+            case 6:
+                cout << "\nResource Operations:\n";
+                cout << "1. Replenish resources\n";
+                cout << "2. Consume resources\n";
+                cout << "3. Check stockpile\n";
+                cout << "Enter choice: ";
+                cin >> c2;
+
+                if (c2 == 1) {
+                    int ewo, es, ei, eg, ew, ef;
+                    cout << "Enter extra wood, stone, iron, gold, weapons, food: ";
+                    cin >> ewo >> es >> ei >> eg >> ew >> ef;
+                    r.replenish(ewo, es, ei, eg, ew, ef);
+                }
+                else if (c2 == 2) {
+                    int uwo, us, ui, ug, uw, uf;
+                    cout << "Enter used wood, stone, iron, gold, weapons, food: ";
+                    cin >> uwo >> us >> ui >> ug >> uw >> uf;
+                    r.consumeResources(uwo, us, ui, ug, uw, uf);
+                }
+                else if (c2 == 3) {
+                    r.checkStockpile();
+                }
+                else {
+                    cout << "Invalid choice.\n";
+                }
+                break;
+
+            case 7:
+                cout << "\nMarket Operations:\n";
+                cout << "1. Update prices\n";
+                cout << "2. Process trade\n";
+                cout << "3. Apply sanctions\n";
+                cout << "Enter choice: ";
+                cin >> c2;
+
+                if (c2 == 1) {
+                    m.updatePrices();
+                }
+                else if (c2 == 2) {
+                    int at;
+                    cout << "Input trade amount: ";
+                    cin >> at;
+                    m.processTrade(at);
+                }
+                else if (c2 == 3) {
+                    m.applySanctions();
+                }
+                else {
+                    cout << "Invalid choice.\n";
+                }
+                break;
+
+            case 8:
+                cout << "\nBank Operations:\n";
+                cout << "1. Take loan\n";
+                cout << "2. Detect fraud\n";
+                cout << "3. Audit accounts\n";
+                cout << "4. Repay loan\n";
+                cout << "Enter choice: ";
+                cin >> c2;
+
+                if (c2 == 1) {
+                    int la;
+                    cout << "Enter loan amount: ";
+                    cin >> la;
+                    b.takeloan(la);
+                }
+                else if (c2 == 2) {
+                    b.detectFraud();
+                }
+                else if (c2 == 3) {
+                    b.auditAccounts();
+                }
+                else if (c2 == 4) {
+                    int rl;
+                    cout << "Input amount of loan to repay: ";
+                    cin >> rl;
+                    b.repayloan(rl);
+                }
+                else {
+                    cout << "Invalid choice.\n";
+                }
+                break;
+
+            default:
+                cout << "Invalid choice. Please try again.\n";
+                cin.clear();
+                cin.ignore(10000, '\n');
+            }
+        }
+
+        if (gameRunning) {
+            currentPlayer = (currentPlayer + 1) % MAX_PLAYERS;
+
+            int attempts = 0;
+
+            while (playerDefeated[currentPlayer] && attempts < MAX_PLAYERS) {
+                currentPlayer = (currentPlayer + 1) % MAX_PLAYERS;
+                attempts++;
+            }
+
+            if (attempts >= MAX_PLAYERS) {
+                gameRunning = false;
+            }
+        }
+    }
+
+    cout << "\n=== Game Over ===\n";
+
+    if (activePlayers > 0) {
+        for (int i = 0; i < MAX_PLAYERS; i++) {
+            if (!playerDefeated[i]) {
+                cout << playerNames[i] << "'s kingdom survives!\n";
+            }
+        }
+    }
+    else {
+        cout << "All kingdoms have fallen!\n";
+    }
+
+    system("pause");
+    return 0;
+}
